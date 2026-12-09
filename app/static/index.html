@@ -34,14 +34,15 @@
       <button data-nav="reports" class="nav-button"><span>▤</span> Reports</button>
     </nav>
     <div class="sidebar-foot">
-      <div class="local-label"><span class="dot"></span> Stored on this PC</div>
-      <p class="small muted">Camera frames are processed locally and discarded.</p>
+      <div class="local-label"><span class="dot"></span> Operator-managed storage</div>
+      <p class="small muted">Camera frames are processed by the attendance server and discarded.</p>
       <button id="logout-button" class="quiet">Lock workspace</button>
     </div>
   </aside>
   <main class="main-content">
     <header class="topbar"><span id="today"></span><div class="button-row topbar-actions"><span id="model-status" class="badge review">Model loading</span><button id="topbar-lock" class="quiet">Lock</button></div></header>
     <div id="notice" role="status" aria-live="polite" hidden></div>
+    <p id="storage-notice" class="info-note" role="note" hidden>Temporary demo storage: records are cleared when the free server sleeps or restarts. Export each finalized session before leaving.</p>
     <section id="view-dashboard" class="view">
       <div class="page-heading"><div><p class="eyebrow">OVERVIEW</p><h1>Attendance, organized.</h1><p class="muted">A simple check-in for every class session.</p></div><button class="primary" data-action="new-session">＋ New session</button></div>
       <div id="dashboard-stats" class="stats"></div>
@@ -56,7 +57,7 @@
       <article class="card"><h2>Add a student</h2><form id="student-form" class="form-row"><div><label for="student-code">Student ID</label><input id="student-code" maxlength="60" placeholder="e.g. CS-001" required></div><div><label for="student-name">Display name</label><input id="student-name" maxlength="100" placeholder="Student’s name" required></div><button class="primary" type="submit">Add student</button></form></article>
       <article id="enrollment-panel" class="card" hidden>
         <div class="card-heading"><h2 id="enrollment-title">Enroll student</h2><button data-action="cancel-enrollment" class="quiet">Cancel</button></div>
-        <p class="muted">We process 3 clear images on this PC and keep face templates, not photos. Templates remain until withdrawn or deleted. Explain the purpose and your institution’s deletion date before proceeding.</p>
+        <p class="muted">We process 3 clear images on the attendance server and keep face templates, not photos. Templates remain until withdrawn or deleted. Explain the purpose and your institution’s deletion date before proceeding.</p>
         <label class="checkbox"><input id="enrollment-consent" type="checkbox"> The student gave informed permission for enrollment and attendance processing.</label>
         <div id="enroll-camera"></div>
         <div class="button-row"><span id="capture-progress" class="badge">0 / 3 samples</span><button id="capture-button" class="secondary" disabled>Capture sample</button><button id="retake-button" class="quiet">Retake all</button><button id="save-enrollment" class="primary" disabled>Save enrollment</button></div>

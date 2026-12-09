@@ -17,6 +17,7 @@ class Settings:
     window: float = float(os.getenv("CONFIRM_WINDOW_SECONDS", "8"))
     frame_interval: int = int(os.getenv("FRAME_INTERVAL_MS", "1000"))
     autoload: bool = os.getenv("MODEL_AUTOLOAD", "1") == "1"
+    ephemeral_storage: bool = os.getenv("EPHEMERAL_STORAGE", "0") == "1"
     frontend_origins: tuple[str, ...] = tuple(
         value.strip() for value in os.getenv("FRONTEND_ORIGINS", "").split(",") if value.strip())
     public_backend_url: str = os.getenv("PUBLIC_BACKEND_URL", os.getenv("RENDER_EXTERNAL_URL", "")).rstrip("/")

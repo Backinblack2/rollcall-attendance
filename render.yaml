@@ -2,19 +2,16 @@ services:
   - type: web
     name: rollcall-backend
     runtime: docker
-    # 2 GB starting point for the CPU face model; confirm billing before creating.
-    plan: standard
+    plan: free
     numInstances: 1
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /healthz
-    disk:
-      name: rollcall-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: ATTENDANCE_DB
-        value: /var/data/attendance.sqlite3
+        value: /tmp/rollcall/attendance.sqlite3
+      - key: EPHEMERAL_STORAGE
+        value: "1"
       - key: OPERATOR_PIN
         generateValue: true
       - key: FRONTEND_ORIGINS

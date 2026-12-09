@@ -216,6 +216,7 @@ def create_app(settings=None, recognizer=None):
     @app.get("/api/status")
     def status():
         return {"model": model.status, "frame_interval_ms": settings.frame_interval,
+                "ephemeral_storage": settings.ephemeral_storage,
                 "students": service.students(), "sessions": service.sessions()}
 
     @app.get("/api/students")

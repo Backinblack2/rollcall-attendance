@@ -28,6 +28,7 @@ async function refresh(){
   state.refreshing=true;
   try{
     const data=await api("/api/status");
+    $("storage-notice").hidden=!data.ephemeral_storage;
     state.students=data.students;state.sessions=data.sessions;state.interval=data.frame_interval_ms;
     state.current=state.sessions.find(s=>s.status==="open")||null;
     $("model-status").textContent={ready:"Model ready",loading:"Model loading",error:"Model unavailable"}[data.model]||"Model unavailable";

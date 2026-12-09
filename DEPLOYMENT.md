@@ -1,4 +1,4 @@
-# Render backend + Vercel frontend
+# Render Free backend + Vercel Hobby frontend
 
 The backend runs FastAPI, SQLite, and the CPU face model on Render. Vercel serves
 the existing HTML/CSS/JavaScript and proxies `/api/*` to Render. Camera streams
@@ -9,18 +9,20 @@ of the frontend bundle.
 
 ## 1. Repository
 
-Create a private GitHub repository named `rollcall-attendance` and upload this
-project. Exclude everything in `.gitignore`, especially `.env`, `data/`, `.venv/`,
+The private repository is [Backinblack2/rollcall-attendance](https://github.com/Backinblack2/rollcall-attendance).
+Exclude everything in `.gitignore`, especially `.env`, `data/`, `.venv/`,
 `certs/`, and `.setup/`. Both providers need access to that private repository.
 Existing local attendance records are not uploaded or migrated by deployment.
 
 ## 2. Render
 
 1. Create a Blueprint from the repository, using `render.yaml` in its root.
-2. Review the service and disk costs before creating resources. The Blueprint
-   specifies Standard (2 GB RAM) as a starting point and a 1 GB persistent disk.
-   Render requires a paid service for a persistent disk. This model's cloud memory
-   and speed still need live verification; increase RAM if it runs out of memory.
+2. Keep the compute plan **Free**. The Blueprint explicitly sets `plan: free`
+   and does not provision a paid disk or database. Do not upgrade automatically.
+   Free includes 512 MB RAM; the face model's memory and speed require live
+   verification. Local Windows measurements were about 465 MB after synthetic
+   inference without the API server; this does not establish Linux memory use
+   or prove the full application fits Render Free.
 3. For `FRONTEND_ORIGINS`, enter the exact planned production Vercel origin,
    for example `https://rollcall-attendance.vercel.app` (no trailing slash).
    Update this after Vercel assigns the actual address if it differs.
@@ -34,15 +36,23 @@ Existing local attendance records are not uploaded or migrated by deployment.
    Keep it private. You can replace it with a strong operator password; the login
    accepts up to 128 characters even though the UI calls it a PIN.
 
-The database is `/var/data/attendance.sqlite3` on the persistent disk. Keep one
-instance and one Uvicorn worker because authentication is held in memory.
-Deployments and restarts require logging in again. Export/back up attendance
-regularly. Render supplies `RENDER_EXTERNAL_HOSTNAME` and `RENDER_EXTERNAL_URL`
-automatically; the app uses them for host validation and camera URLs.
+The checked-in Blueprint uses `/tmp/rollcall/attendance.sqlite3` and
+`EPHEMERAL_STORAGE=1`. **This is temporary demo storage. All records and face
+templates disappear when Render sleeps, restarts, or redeploys.** The app displays
+a persistent reminder to export finalized sessions. Free services sleep after
+15 minutes without traffic and take time to wake up. Render's free Postgres is
+also temporary: it expires after 30 days. Durable free storage needs a separate
+external database and an application adapter; neither is provisioned here.
+
+Keep one instance and one Uvicorn worker because authentication is held in memory.
+Restarts require logging in again. Render supplies `RENDER_EXTERNAL_HOSTNAME`
+and `RENDER_EXTERNAL_URL` automatically for host validation and camera URLs.
+Stay within the free bandwidth/build quotas and do not enable paid add-ons.
+See [Render's free-service limitations](https://render.com/docs/free).
 
 ## 3. Vercel
 
-1. Import the same GitHub repository. Leave Root Directory at the repository root
+1. Use the **Hobby** plan and import the same GitHub repository. Leave Root Directory at the repository root
    and Framework Preset as **Other**. `vercel.json` defines installation and build
    commands; Vercel does not install the Python dependencies.
 2. Set the Production environment variable `BACKEND_URL` to the actual Render
@@ -66,7 +76,10 @@ The frontend content security policy permits camera connections to that origin.
   export CSV. Ensure student names/records are not accessible while logged out.
 - With permission, enroll a student using three samples. Start another session,
   enable the camera, and confirm recognition plus manual correction work.
-- Restart the Render service, sign in again, and confirm records persist.
+- With the temporary-storage Blueprint, restart Render and confirm the app's
+  demo-storage notice is accurate: records are cleared. Do not use this setup
+  for records you need to retain. Verify persistence after any future external
+  database integration.
 - Confirm another website origin cannot make API or camera connections.
 
 Local verification commands:
