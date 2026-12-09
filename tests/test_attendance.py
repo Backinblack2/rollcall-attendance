@@ -95,7 +95,10 @@ def test_reset_rejects_open_session_and_clears_all_tables(service):
     service.database.reset()
     assert service.students() == service.sessions() == []
     with service.database.connect() as db:
-        assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+        if service.database.persistent:
+            assert db.execute("SELECT COUNT(*) AS total FROM face_templates").fetchone()["total"] == 0
+        else:
+            assert db.execute("PRAGMA foreign_key_check").fetchall() == []
 
 def test_identifiers_not_reused_after_reset(service):
     student = enroll(service)
@@ -114,7 +117,7 @@ def test_database_survives_service_restart(service):
     service.close(session["id"])
     from app.db import Database
     from app.services.attendance import Attendance
-    database = Database(service.database.path)
+    database = Database(service.database.path, service.database.database_url, service.database.schema)
     database.initialize()
     restarted = Attendance(database)
     result = restarted.result(session["id"])

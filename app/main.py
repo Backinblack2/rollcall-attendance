@@ -83,7 +83,7 @@ def same_origin(connection, frontend_origins=()):
 
 def create_app(settings=None, recognizer=None):
     settings = settings or Settings()
-    database = Database(settings.db_path)
+    database = Database(settings.db_path, settings.database_url, settings.database_schema, settings.database_url_unpooled)
     service = Attendance(database)
     model = recognizer or Recognizer()
     tokens = {}
@@ -216,7 +216,7 @@ def create_app(settings=None, recognizer=None):
     @app.get("/api/status")
     def status():
         return {"model": model.status, "frame_interval_ms": settings.frame_interval,
-                "ephemeral_storage": settings.ephemeral_storage,
+                "ephemeral_storage": settings.ephemeral_storage and not database.persistent,
                 "students": service.students(), "sessions": service.sessions()}
 
     @app.get("/api/students")

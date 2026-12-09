@@ -1,6 +1,7 @@
-# Render Free backend + Vercel Hobby frontend
+# Render Free + Vercel Hobby + Neon Free
 
-The backend runs FastAPI, SQLite, and the CPU face model on Render. Vercel serves
+The backend runs FastAPI and the CPU face model on Render, with durable PostgreSQL
+storage in the existing Neon Free project. Vercel serves
 the existing HTML/CSS/JavaScript and proxies `/api/*` to Render. Camera streams
 connect directly to Render with a single-use, 30-second connection ticket.
 The operator cookie stays HttpOnly and belongs to the frontend origin, so the
@@ -10,11 +11,30 @@ of the frontend bundle.
 ## 1. Repository
 
 The private repository is [Backinblack2/rollcall-attendance](https://github.com/Backinblack2/rollcall-attendance).
-Exclude everything in `.gitignore`, especially `.env`, `data/`, `.venv/`,
+Exclude everything in `.gitignore`, especially `.env`, `.env.local`, `.tools/`, `data/`, `.venv/`,
 `certs/`, and `.setup/`. Both providers need access to that private repository.
 Existing local attendance records are not uploaded or migrated by deployment.
 
-## 2. Render
+## 2. Neon database
+
+The linked project is [round-tooth-11585203](https://console.neon.tech/app/projects/round-tooth-11585203/)
+in organization `org-hidden-bird-48442770`. Neon CLI setup populated `.env.local`
+with `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct). The app reads
+`.env.local`, then `.env`; actual environment variables take priority over both.
+Keep the default branch for the permanent app; temporary test branches may expire.
+
+The Python app uses `pg8000`, TLS with certificate verification, and a dedicated
+`rollcall` schema. Application requests use the pooled URL; initial schema setup
+uses the direct URL. It creates only its own schema and tables. Local SQLite
+remains available when `DATABASE_URL` is unset. Tests and smoke fixtures explicitly
+isolate their databases so they do not write into the app's Neon schema.
+
+Neon Free has no fixed trial expiry, subject to the provider's free quotas and
+account policies. Render sleeping or restarting does not delete Neon records.
+Export reports and keep independent backups of any records you must retain.
+See [Neon Free pricing and limits](https://neon.com/pricing).
+
+## 3. Render
 
 1. Create a Blueprint from the repository, using `render.yaml` in its root.
 2. Keep the compute plan **Free**. The Blueprint explicitly sets `plan: free`
@@ -23,7 +43,11 @@ Existing local attendance records are not uploaded or migrated by deployment.
    verification. Local Windows measurements were about 465 MB after synthetic
    inference without the API server; this does not establish Linux memory use
    or prove the full application fits Render Free.
-3. For `FRONTEND_ORIGINS`, enter the exact planned production Vercel origin,
+3. Set `DATABASE_URL` and `DATABASE_URL_UNPOOLED` as private Render environment
+   variables using the values from `.env.local`. Never put these values in
+   `render.yaml`, Vercel, source files, or chat. The cloud app refuses to start
+   without `DATABASE_URL`, so a missing secret cannot silently create temporary
+   storage. For `FRONTEND_ORIGINS`, enter the exact planned production Vercel origin,
    for example `https://rollcall-attendance.vercel.app` (no trailing slash).
    Update this after Vercel assigns the actual address if it differs.
 4. Deploy. The first Docker build installs the model dependencies and downloads
@@ -36,13 +60,11 @@ Existing local attendance records are not uploaded or migrated by deployment.
    Keep it private. You can replace it with a strong operator password; the login
    accepts up to 128 characters even though the UI calls it a PIN.
 
-The checked-in Blueprint uses `/tmp/rollcall/attendance.sqlite3` and
-`EPHEMERAL_STORAGE=1`. **This is temporary demo storage. All records and face
-templates disappear when Render sleeps, restarts, or redeploys.** The app displays
-a persistent reminder to export finalized sessions. Free services sleep after
-15 minutes without traffic and take time to wake up. Render's free Postgres is
-also temporary: it expires after 30 days. Durable free storage needs a separate
-external database and an application adapter; neither is provisioned here.
+The Blueprint requires the external Neon connection. It does not create Render
+Postgres or use Render's ephemeral filesystem for attendance. Render Free still
+sleeps after 15 minutes without traffic and takes time to wake up; attendance
+records and face templates remain in Neon. The app does not show the temporary
+demo-storage notice when connected to PostgreSQL.
 
 Keep one instance and one Uvicorn worker because authentication is held in memory.
 Restarts require logging in again. Render supplies `RENDER_EXTERNAL_HOSTNAME`
@@ -50,7 +72,7 @@ and `RENDER_EXTERNAL_URL` automatically for host validation and camera URLs.
 Stay within the free bandwidth/build quotas and do not enable paid add-ons.
 See [Render's free-service limitations](https://render.com/docs/free).
 
-## 3. Vercel
+## 4. Vercel
 
 1. Use the **Hobby** plan and import the same GitHub repository. Leave Root Directory at the repository root
    and Framework Preset as **Other**. `vercel.json` defines installation and build
@@ -69,17 +91,15 @@ If Render uses a custom domain, set `PUBLIC_BACKEND_URL` and `ALLOWED_HOSTS` the
 and use the same HTTPS origin for Vercel's `BACKEND_URL`, then redeploy both.
 The frontend content security policy permits camera connections to that origin.
 
-## 4. Verify the live app
+## 5. Verify the live app
 
 - Visit the Vercel HTTPS address and sign in with Render's `OPERATOR_PIN`.
 - Add a test student, create a session, mark attendance manually, close it, and
   export CSV. Ensure student names/records are not accessible while logged out.
 - With permission, enroll a student using three samples. Start another session,
   enable the camera, and confirm recognition plus manual correction work.
-- With the temporary-storage Blueprint, restart Render and confirm the app's
-  demo-storage notice is accurate: records are cleared. Do not use this setup
-  for records you need to retain. Verify persistence after any future external
-  database integration.
+- Restart Render, sign in again, and confirm the same students, attendance,
+  session results, and templates are still present in Neon.
 - Confirm another website origin cannot make API or camera connections.
 
 Local verification commands:
@@ -99,3 +119,6 @@ node scripts/build_frontend.mjs
 Provider references: [Render Blueprints](https://render.com/docs/blueprint-spec),
 [Render disks](https://render.com/docs/disks), [Render pricing](https://render.com/pricing).
 Local use through `run.bat` continues to work.
+With the linked `.env.local`, local use also connects to Neon. Clear
+`DATABASE_URL` in the process environment to use the original local SQLite file.
+Existing local records have not been migrated automatically.

@@ -8,10 +8,10 @@ services:
     dockerContext: .
     healthCheckPath: /healthz
     envVars:
-      - key: ATTENDANCE_DB
-        value: /tmp/rollcall/attendance.sqlite3
-      - key: EPHEMERAL_STORAGE
-        value: "1"
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_URL_UNPOOLED
+        sync: false
       - key: OPERATOR_PIN
         generateValue: true
       - key: FRONTEND_ORIGINS

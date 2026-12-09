@@ -3,7 +3,9 @@
 ## Cloud deployment
 
 For a Render backend and Vercel frontend, follow [DEPLOYMENT.md](DEPLOYMENT.md).
-The repository includes a Docker image, Render Blueprint, and Vercel static build.
+The repository includes a Docker image, Render Free Blueprint, Vercel static build,
+and Neon PostgreSQL support. A linked `.env.local` connects the app to Neon;
+without `DATABASE_URL`, local use keeps SQLite.
 
 ## Start on this PC
 

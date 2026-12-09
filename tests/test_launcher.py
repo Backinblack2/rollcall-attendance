@@ -21,7 +21,7 @@ def test_launcher_opens_ready_page_and_displays_working_pin(tmp_path, configured
         port = port_probe.getsockname()[1]
     address = f"http://127.0.0.1:{port}"
     environment = dict(os.environ, ATTENDANCE_DB=str(tmp_path / "attendance.sqlite3"),
-                       OPERATOR_PIN=configured_pin, MODEL_AUTOLOAD="0")
+                       OPERATOR_PIN=configured_pin, MODEL_AUTOLOAD="0", DATABASE_URL="")
     # Replace only the OS browser action; the launcher, lifespan and API are real.
     launcher = (
         "import webbrowser; "

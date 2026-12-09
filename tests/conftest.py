@@ -1,4 +1,6 @@
 import base64
+import os
+import uuid
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
@@ -6,6 +8,12 @@ from app.config import Settings
 from app.db import Database
 from app.main import create_app
 from app.services.attendance import Attendance, DomainError
+
+@pytest.fixture(autouse=True)
+def isolate_database_configuration(monkeypatch):
+    # A developer's production DATABASE_URL must never receive test data.
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("DATABASE_URL_UNPOOLED", raising=False)
 
 def vector(index=0):
     v = np.zeros(512)
@@ -26,11 +34,18 @@ class FakeRecognizer:
             raise DomainError("Exactly one face is required.")
         return vector(1 if data == b"unknown" else 0)
 
-@pytest.fixture
-def service(tmp_path):
-    db = Database(tmp_path / "test.sqlite3")
+@pytest.fixture(params=["sqlite"] + (["postgres"] if os.getenv("TEST_DATABASE_URL") else []))
+def service(tmp_path, request):
+    url = os.environ["TEST_DATABASE_URL"] if request.param == "postgres" else ""
+    db = Database(tmp_path / "test.sqlite3", url, schema="rollcall_test_" + uuid.uuid4().hex)
     db.initialize()
-    return Attendance(db)
+    try:
+        yield Attendance(db)
+    finally:
+        if db.persistent:
+            assert db.schema.startswith("rollcall_test_")
+            with db.connect(write=True) as connection:
+                connection.execute(f"DROP SCHEMA {db._schema_identifier()} CASCADE")
 
 @pytest.fixture
 def client(tmp_path):

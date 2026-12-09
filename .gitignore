@@ -13,3 +13,4 @@ reports/browser-*.png
 .vercel/
 node_modules/
 .tools/
+.neon

@@ -12,7 +12,8 @@ from app.main import create_app
 
 def main():
     with tempfile.TemporaryDirectory(prefix="rollcall-real-api-") as directory:
-        app=create_app(Settings(db_path=Path(directory)/"attendance.sqlite3",pin="temporary-smoke-pin",autoload=True))
+        app=create_app(Settings(db_path=Path(directory)/"attendance.sqlite3", database_url="", database_url_unpooled="",
+                                pin="temporary-smoke-pin",autoload=True))
         with TestClient(app) as client:
             assert client.post("/api/login",json={"pin":"temporary-smoke-pin"}).status_code==200
             for _ in range(240):

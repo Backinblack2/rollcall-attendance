@@ -26,9 +26,9 @@ class Attendance:
     def add_student(self, code, name):
         try:
             with self.database.connect(write=True) as db:
-                cur = db.execute("INSERT INTO students(student_code,display_name,created_at) VALUES(?,?,?)",
+                cur = db.execute("INSERT INTO students(student_code,display_name,created_at) VALUES(?,?,?) RETURNING id",
                                  (code.strip(), name.strip(), now()))
-                return {"id": cur.lastrowid}
+                return {"id": cur.fetchone()["id"]}
         except sqlite3.IntegrityError:
             raise DomainError("This student ID already exists.", 409)
 
@@ -72,9 +72,9 @@ class Attendance:
     def start(self, title):
         try:
             with self.database.connect(write=True) as db:
-                cur = db.execute("INSERT INTO sessions(title,status,started_at) VALUES(?,'open',?)",
+                cur = db.execute("INSERT INTO sessions(title,status,started_at) VALUES(?,'open',?) RETURNING id",
                                  (title.strip(), now()))
-                sid = cur.lastrowid
+                sid = cur.fetchone()["id"]
                 db.execute("""
                   INSERT INTO session_roster(session_id,student_id,student_code,display_name)
                   SELECT ?,id,student_code,display_name FROM students WHERE active=1
