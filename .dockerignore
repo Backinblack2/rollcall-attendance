@@ -1,0 +1,16 @@
+.git
+.venv
+.setup
+.vercel
+.tools
+node_modules
+data
+certs
+.env
+.env.*
+**/__pycache__
+.pytest_cache
+tests
+reports
+*.sqlite*
+*.csv

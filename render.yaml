@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: rollcall-backend
+    runtime: docker
+    # 2 GB starting point for the CPU face model; confirm billing before creating.
+    plan: standard
+    numInstances: 1
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    disk:
+      name: rollcall-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: ATTENDANCE_DB
+        value: /var/data/attendance.sqlite3
+      - key: OPERATOR_PIN
+        generateValue: true
+      - key: FRONTEND_ORIGINS
+        sync: false
+      - key: MODEL_AUTOLOAD
+        value: "1"
+      - key: DEEPFACE_BACKEND_ENGINE
+        value: pytorch

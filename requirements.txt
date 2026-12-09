@@ -1,0 +1,15 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+numpy==1.26.4
+opencv-python==4.11.0.86
+deepface==0.0.101
+torch==2.6.0+cpu
+# These are still required by DeepFace's package metadata; the app uses PyTorch.
+tensorflow==2.15.1
+tf-keras==2.15.1
+keras==2.15.0
+pandas==2.2.3
+pytest==8.3.5
+httpx==0.28.1
+python-dotenv==1.1.0

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rollcall · Local attendance</title>
+<link rel="stylesheet" href="/static/styles.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<div id="login-screen" class="login-wrap">
+  <main class="login-card card">
+    <div class="brand"><span class="brand-mark">R</span> Rollcall</div>
+    <p class="eyebrow">FACE ATTENDANCE</p>
+    <h1>Your class.<br>One clear record.</h1>
+    <p class="muted">Enter the operator PIN to manage students and attendance.</p>
+    <p id="login-error" class="error-text" role="alert" hidden></p>
+    <form id="login-form">
+      <label for="pin">Operator PIN</label>
+      <input id="pin" type="password" autocomplete="current-password" required maxlength="128">
+      <button class="primary full" type="submit">Open workspace</button>
+    </form>
+    <p class="small muted">Ask your operator for the PIN. If you started Rollcall on this computer, it appears in the app window.</p>
+  </main>
+</div>
+<div id="workspace" class="app-shell" hidden>
+  <aside class="sidebar">
+    <a class="brand" href="#" aria-label="Rollcall dashboard"><span class="brand-mark">R</span> Rollcall</a>
+    <div class="workspace-tag">CLASSROOM WORKSPACE</div>
+    <nav aria-label="Main navigation">
+      <button data-nav="dashboard" class="nav-button active"><span>◫</span> Dashboard</button>
+      <button data-nav="students" class="nav-button"><span>◷</span> Students</button>
+      <button data-nav="sessions" class="nav-button"><span>□</span> Sessions</button>
+      <button data-nav="reports" class="nav-button"><span>▤</span> Reports</button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="local-label"><span class="dot"></span> Stored on this PC</div>
+      <p class="small muted">Camera frames are processed locally and discarded.</p>
+      <button id="logout-button" class="quiet">Lock workspace</button>
+    </div>
+  </aside>
+  <main class="main-content">
+    <header class="topbar"><span id="today"></span><div class="button-row topbar-actions"><span id="model-status" class="badge review">Model loading</span><button id="topbar-lock" class="quiet">Lock</button></div></header>
+    <div id="notice" role="status" aria-live="polite" hidden></div>
+    <section id="view-dashboard" class="view">
+      <div class="page-heading"><div><p class="eyebrow">OVERVIEW</p><h1>Attendance, organized.</h1><p class="muted">A simple check-in for every class session.</p></div><button class="primary" data-action="new-session">＋ New session</button></div>
+      <div id="dashboard-stats" class="stats"></div>
+      <div class="two-columns">
+        <article class="card"><div class="card-heading"><h2>Current session</h2><span class="badge">LIVE WORKSPACE</span></div><div id="current-session"></div></article>
+        <article class="card"><p class="eyebrow">A GOOD CHECK-IN</p><h2>One student at a time.</h2><p class="muted">Position the camera at face level, use even lighting, and let each student pause for confirmation.</p><div class="info-note">Manual attendance is always available. Obtain informed permission before processing anyone’s face.</div></article>
+      </div>
+      <article class="card"><div class="card-heading"><h2>Today’s sessions</h2><button class="quiet" data-nav="sessions">View all →</button></div><div id="recent-sessions"></div></article>
+    </section>
+    <section id="view-students" class="view" hidden>
+      <div class="page-heading"><div><p class="eyebrow">YOUR ROSTER</p><h1>Students</h1><p class="muted">Keep your roster ready. Biometrics are optional.</p></div><span id="roster-count" class="badge"></span></div>
+      <article class="card"><h2>Add a student</h2><form id="student-form" class="form-row"><div><label for="student-code">Student ID</label><input id="student-code" maxlength="60" placeholder="e.g. CS-001" required></div><div><label for="student-name">Display name</label><input id="student-name" maxlength="100" placeholder="Student’s name" required></div><button class="primary" type="submit">Add student</button></form></article>
+      <article id="enrollment-panel" class="card" hidden>
+        <div class="card-heading"><h2 id="enrollment-title">Enroll student</h2><button data-action="cancel-enrollment" class="quiet">Cancel</button></div>
+        <p class="muted">We process 3 clear images on this PC and keep face templates, not photos. Templates remain until withdrawn or deleted. Explain the purpose and your institution’s deletion date before proceeding.</p>
+        <label class="checkbox"><input id="enrollment-consent" type="checkbox"> The student gave informed permission for enrollment and attendance processing.</label>
+        <div id="enroll-camera"></div>
+        <div class="button-row"><span id="capture-progress" class="badge">0 / 3 samples</span><button id="capture-button" class="secondary" disabled>Capture sample</button><button id="retake-button" class="quiet">Retake all</button><button id="save-enrollment" class="primary" disabled>Save enrollment</button></div>
+        <p class="small muted">Hold still. Capture a front view and slight left/right turns. Declining students can use manual attendance with equal access.</p>
+      </article>
+      <article class="card"><div class="card-heading"><h2>Class roster</h2><input id="student-search" type="search" placeholder="Search name or ID" aria-label="Search students"></div><div id="student-list"></div></article>
+    </section>
+    <section id="view-sessions" class="view" hidden>
+      <div class="page-heading"><div><p class="eyebrow">CLASS CHECK-IN</p><h1>Sessions</h1><p class="muted">Start a class, review attendance, then finalize.</p></div></div>
+      <article class="card" id="new-session-panel"><form id="session-form" class="form-row"><div class="grow"><label for="session-title">Course / class title</label><input id="session-title" placeholder="e.g. Computer Science · Morning class" maxlength="120" required></div><button class="primary" id="start-session" type="submit">Start session</button></form><p class="small muted">The roster is frozen when the session starts. Changes apply to future sessions.</p></article>
+      <article id="active-session-panel" class="card" hidden><div class="card-heading"><div><h2 id="active-title"></h2><p id="active-started" class="small muted"></p></div><span class="badge present">Open session</span></div><div id="camera-home"></div><div class="button-row"><button id="review-button" class="secondary">Stop camera & review</button><button id="finalize-button" class="primary">End & finalize session</button></div><p class="small muted">Review and correct the list below before finalizing. Finalized results are locked.</p></article>
+      <article id="session-result-panel" class="card" hidden><div class="card-heading"><h2 id="result-title">Attendance review</h2><button id="export-button" class="primary" hidden>Export CSV</button></div><div id="result-stats" class="stats"></div><p id="result-times" class="small muted"></p><div class="filter-row"><input id="result-search" type="search" placeholder="Search students" aria-label="Search attendance"><select id="result-filter" aria-label="Filter attendance"><option value="all">All students</option><option value="present">Present</option><option value="absent">Absent</option></select></div><div id="result-list"></div><details><summary>Attendance audit trail</summary><div id="audit-list"></div></details></article>
+      <article class="card"><h2>Session history</h2><div id="session-list"></div></article>
+    </section>
+    <section id="view-reports" class="view" hidden>
+      <div class="page-heading"><div><p class="eyebrow">CLASS RECORDS</p><h1>Reports</h1><p class="muted">Review finalized sessions and export your attendance.</p></div></div>
+      <article class="card"><h2>Finalized sessions</h2><div id="report-list"></div></article>
+      <article class="card danger-zone"><h2>Data retention</h2><p class="muted">Set a deletion date with participants. This action permanently clears the roster, templates, sessions, and attendance audit history. Previously downloaded CSV files must be deleted separately.</p><button id="delete-data" class="danger">Delete all app data</button></article>
+    </section>
+  </main>
+</div>
+<div id="camera-block" class="camera-block" hidden>
+  <div class="camera-controls"><div class="grow"><label for="camera-select">Camera</label><select id="camera-select"><option value="">Automatic / rear camera</option></select></div><button id="camera-start" class="secondary">Enable camera</button><button id="camera-stop" class="quiet" disabled>Stop camera</button></div>
+  <div class="camera-preview"><video id="video" autoplay playsinline muted></video><div id="camera-placeholder"><span class="camera-symbol">▣</span><strong>Camera is off</strong><span>Enable it when you’re ready to check in.</span></div><span id="camera-indicator" class="camera-indicator" hidden>● Camera active</span></div>
+  <div id="recognition-status" class="info-note" role="status" aria-live="polite">Camera permission is requested only when you enable it.</div>
+</div>
+</body>
+</html>

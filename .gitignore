@@ -1,0 +1,15 @@
+.venv/
+.setup/
+__pycache__/
+.pytest_cache/
+data/
+certs/
+.env
+.env.*
+!.env.example
+*.sqlite*
+*.csv
+reports/browser-*.png
+.vercel/
+node_modules/
+.tools/
