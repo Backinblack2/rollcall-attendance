@@ -1,5 +1,22 @@
 # Render Free + Vercel Hobby + Neon Free
 
+## Live deployment
+
+- App: https://rollcall-attendance-two.vercel.app
+- Backend: https://rollcall-backend-r1qu.onrender.com
+- Database: [Neon round-tooth-11585203](https://console.neon.tech/app/projects/round-tooth-11585203/), non-expiring `production` branch.
+- Plans: Vercel Hobby and Render Free; no paid disk or Render database.
+- Operator PIN: `data/cloud_operator_pin.txt` on the operator's PC (excluded from Git).
+- Source mode: the private source snapshot fallback described below. GitHub
+  changes do not automatically deploy until Git sync is repaired or a fresh
+  snapshot is uploaded.
+
+Live checks passed for login, authenticated API access, rejected foreign origins,
+secure operator cookies, persistent Neon storage, model readiness, the direct
+camera WebSocket, session finalization, CSV export, and logout. Synthetic check
+records were removed. Real student recognition accuracy still needs consented
+testing with the actual camera and room.
+
 The backend runs FastAPI and the CPU face model on Render, with durable PostgreSQL
 storage in the existing Neon Free project. Vercel serves
 the existing HTML/CSS/JavaScript and proxies `/api/*` to Render. Camera streams
