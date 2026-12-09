@@ -72,6 +72,23 @@ and `RENDER_EXTERNAL_URL` automatically for host validation and camera URLs.
 Stay within the free bandwidth/build quotas and do not enable paid add-ons.
 See [Render's free-service limitations](https://render.com/docs/free).
 
+### Direct source snapshot fallback
+
+If Render's GitHub connection cannot fetch the private repository, the app can
+also run on Render's native Python 3.11 runtime using a private source snapshot.
+The deployment helper uploads only the reviewed source manifest as compressed
+environment-variable chunks. A small build command extracts that snapshot and
+runs `scripts/render_native_build.py`. Database credentials remain separate
+environment variables. This build uses headless OpenCV and saves model weights
+in the build artifact for subsequent launches.
+
+The fallback uses Render's public FastAPI scaffold only to initialize the build;
+the deployed application is the private uploaded Rollcall source. Automatic
+deploys from the scaffold are disabled. To publish later code changes, upload
+a fresh snapshot and trigger a deploy, or repair Git sync and switch back to
+the repository-backed Docker configuration above. The service still uses Free
+compute and the external Neon database.
+
 ## 4. Vercel
 
 1. Use the **Hobby** plan and import the same GitHub repository. Leave Root Directory at the repository root
